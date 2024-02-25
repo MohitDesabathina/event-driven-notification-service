@@ -1,0 +1,2 @@
+# Local delivery
+Use a file-backed H2 outbox. Kafka carries a stable event ID. Consumers look up the committed payload, create one record per opted-in channel and mark routing complete atomically. A single dispatcher evaluates current preferences and stored next-attempt times. Local inboxes are database records. Authentication for inbox export uses a short-lived local signing key and Spring Authorization Server. A separate local simulator console operates on synthetic fixtures only.
