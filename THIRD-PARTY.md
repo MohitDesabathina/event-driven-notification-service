@@ -1,0 +1,1 @@
+Synthetic fixtures. Temurin GPLv2 with Classpath Exception. H2 MPL 2.0 or EPL 1.0. Spring, Kafka, Nimbus JOSE JWT, Maven and HikariCP Apache-2.0. See artifacts.lock for dependencies and evidence/osv.csv for advisory matches. The source ZIP excludes dependency binaries. Check transitive notices before any redistribution.
