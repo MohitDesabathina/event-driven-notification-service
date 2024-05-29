@@ -28,7 +28,14 @@ class DeliveryTest {
         assertEquals(1,count("status='DELIVERED'"));assertEquals(1,count("status='DISABLED'"));
         assertThrows(IllegalArgumentException.class,()->new Preferences(false,true,-1,1));
     }
-    
+    @Test void attempts(){
+        add(Fault.ONCE);add(Fault.ALWAYS);
+        app.dispatch(now);app.dispatch(now.plusSeconds(1));
+        assertEquals(4,count("attempts=1"));
+        app.dispatch(now.plusSeconds(2));app.dispatch(now.plusSeconds(6));
+        assertEquals(2,count("status='DEAD' AND attempts=3"));
+        assertEquals(2,count("status='DELIVERED' AND attempts=2"));
+    }
     
     
     
