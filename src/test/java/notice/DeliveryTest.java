@@ -36,7 +36,11 @@ class DeliveryTest {
         assertEquals(2,count("status='DEAD' AND attempts=3"));
         assertEquals(2,count("status='DELIVERED' AND attempts=2"));
     }
-    
+    @Test void limit(){
+        for(int i=0;i<6;i++)add(Fault.NONE);
+        app.dispatch(now);assertEquals(10,count("status='DELIVERED'"));
+        app.dispatch(now.plusSeconds(60));assertEquals(12,count("status='DELIVERED'"));
+    }
     
     
     
