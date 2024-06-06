@@ -41,7 +41,16 @@ class DeliveryTest {
         app.dispatch(now);assertEquals(10,count("status='DELIVERED'"));
         app.dispatch(now.plusSeconds(60));assertEquals(12,count("status='DELIVERED'"));
     }
-    
+    @Test void duplicate()throws Exception{
+        var m=new Message(UUID.randomUUID(),Template.DELAYED,"Parcel",Fault.NONE);
+        try(var pool=Executors.newFixedThreadPool(8)){
+            var tasks=new ArrayList<Future<Boolean>>();
+            for(int i=0;i<40;i++)tasks.add(pool.submit(()->app.submit(m)));
+            int n=0;for(var task:tasks)if(task.get())n++;assertEquals(1,n);
+        }
+        assertThrows(IllegalStateException.class,()->app.submit(new Message(m.id(),Template.READY,"Other",Fault.NONE)));
+        app.receive(m.id());app.receive(m.id());assertEquals(2,count("true"));
+    }
     
     
     
