@@ -51,7 +51,10 @@ class DeliveryTest {
         assertThrows(IllegalStateException.class,()->app.submit(new Message(m.id(),Template.READY,"Other",Fault.NONE)));
         app.receive(m.id());app.receive(m.id());assertEquals(2,count("true"));
     }
-    
+    @Test void rollback(){
+        app.tx.executeWithoutResult(s->{add(Fault.NONE);s.setRollbackOnly();});
+        assertEquals(0,count("true"));assertTrue(app.pending().isEmpty());
+    }
     
     
 }
