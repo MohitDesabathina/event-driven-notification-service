@@ -55,6 +55,12 @@ class DeliveryTest {
         app.tx.executeWithoutResult(s->{add(Fault.NONE);s.setRollbackOnly();});
         assertEquals(0,count("true"));assertTrue(app.pending().isEmpty());
     }
-    
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="full",matches="true")
+    void broker()throws Exception{
+        try(var pipe=new Pipe()){
+            app.submit(new Message(UUID.randomUUID(),Template.READY,"Box",Fault.NONE));
+            assertEquals(1,pipe.pump(app));assertEquals(0,pipe.pump(app));assertEquals(2,count("true"));
+        }
+    }
     
 }
