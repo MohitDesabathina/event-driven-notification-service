@@ -62,5 +62,13 @@ class DeliveryTest {
             assertEquals(1,pipe.pump(app));assertEquals(0,pipe.pump(app));assertEquals(2,count("true"));
         }
     }
-    
+    @Test @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named="full",matches="true")
+    void load()throws Exception{
+        for(int i=0;i<1000;i++)add(Fault.NONE);
+        var rows=new ArrayList<String>();rows.add("elapsed_ns");
+        for(int i=0;i<500;i++){
+            long t=System.nanoTime();add(Fault.ONCE);rows.add(Long.toString(System.nanoTime()-t));
+        }
+        assertEquals(3000,count("true"));Files.write(Path.of("target","hot.csv"),rows);
+    }
 }
