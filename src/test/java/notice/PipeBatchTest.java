@@ -49,5 +49,30 @@ class PipeBatchTest {
             store.submit(new Delivery.Message(UUID.randomUUID(), Delivery.Template.READY, "Box "+i, Delivery.Fault.NONE));
     }
 
-    
+    @Test @EnabledIfSystemProperty(named="full", matches="true")
+    void twoBatchesAndRedelivery() throws Exception {
+        var source = new org.h2.jdbcx.JdbcDataSource();
+        source.setURL("jdbc:h2:mem:"+UUID.randomUUID()+";DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1");
+        var store = new Delivery(source);
+        try (var pipe = new Pipe()) {
+            enqueue(store, 5);
+            assertEquals(5, pipe.pump(store)); // initialize metadata and consumer
+            enqueue(store,50);
+            long start = System.nanoTime();
+            sequential(pipe,store);
+            long baseline = System.nanoTime()-start;
+            assertTrue(store.pending().isEmpty());
+            enqueue(store,53);
+            start = System.nanoTime();
+            assertEquals(50, pipe.pump(store));
+            long batched = System.nanoTime()-start;
+            System.out.printf(java.util.Locale.ROOT,
+                    "Kafka 50 events, sequential=%.3f ms, batched=%.3f ms%n",baseline/1e6,batched/1e6);
+            assertEquals(3, pipe.pump(store));
+            assertEquals(0, pipe.pump(store));
+        }
+        for (var key : store.db.queryForList("SELECT id FROM event_log",UUID.class)) store.receive(key);
+        assertEquals(216, store.db.queryForObject("SELECT count(*) FROM inbox",Integer.class));
+        assertEquals(108, store.db.queryForObject("SELECT count(*) FROM event_log WHERE routed",Integer.class));
+    }
 }
