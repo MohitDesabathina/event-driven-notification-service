@@ -59,7 +59,26 @@ class RecoveryTest {
         assertEquals(3,app.db.queryForObject("SELECT attempts FROM redrive_log",Integer.class));
     }
 
-    
+    @Test void preferencesAndRollback(){
+        var id=fail();
+        var request=new Redrive(UUID.randomUUID(),id,Channel.SMS);
+        var at=now.plusSeconds(7);
+        app.save(new Preferences(true,false,22,7));
+        assertThrows(IllegalStateException.class,()->app.redrive(request,at));
+        app.save(new Preferences(true,true,22,7));
+        app.tx.executeWithoutResult(t->{app.redrive(request,at);t.setRollbackOnly();});
+        assertEquals(2,rows(Status.DEAD,0,at).size());
+        assertTrue(app.redrive(request,at));
+        app.dispatch(at);
+        var waiting=rows(Status.PENDING,0,at).getFirst();
+        assertEquals("QUIET",waiting.get("reason"));
+        assertEquals(now.plusSeconds(8*3600).toEpochMilli(),waiting.get("readyAt"));
+        app.save(new Preferences(true,false,0,0));
+        app.save(new Preferences(true,true,0,0));
+        app.dispatch(now.plusSeconds(8*3600));
+        assertEquals(1,rows(Status.DISABLED,0,at).size());
+        assertTrue(app.delivered().isEmpty());
+    }
 
     
 
