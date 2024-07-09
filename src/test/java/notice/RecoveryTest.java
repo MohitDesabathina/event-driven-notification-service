@@ -80,7 +80,21 @@ class RecoveryTest {
         assertTrue(app.delivered().isEmpty());
     }
 
-    
+    @Test void totalsAreIndependentOfPageSizes(){
+        var ids=new ArrayList<UUID>();
+        for(int i=0;i<61;i++)ids.add(submit(Fault.NONE));
+        assertEquals(61L,app.state().get("pending"));
+        assertEquals(50,app.pending().size());
+        ids.forEach(app::receive);
+        assertEquals(122L,app.state().get("matching"));
+        assertEquals(100,rows(Status.PENDING,0,now).size());
+        assertEquals(22,rows(Status.PENDING,100,now).size());
+        assertThrows(IllegalArgumentException.class,()->app.state(null,-1,now));
+        for(int i=0;i<13;i++)app.dispatch(now.plusSeconds(i*60L));
+        assertEquals(122,app.delivered().size());
+        assertEquals(122L,((Map<?,?>)app.state().get("stats")).get("attempts"));
+        assertEquals(50,((List<?>)app.state().get("attempts")).size());
+    }
 
     
 }
