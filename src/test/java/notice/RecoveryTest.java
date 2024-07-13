@@ -96,5 +96,18 @@ class RecoveryTest {
         assertEquals(50,((List<?>)app.state().get("attempts")).size());
     }
 
-    
+    @Test void waitReasonsRespectRollingMinute(){
+        app.receive(submit(Fault.ONCE));
+        app.dispatch(now);
+        assertEquals("BACKOFF",rows(Status.PENDING,0,now).getFirst().get("reason"));
+        app.dispatch(now.plusSeconds(2));
+        for(int i=0;i<5;i++)app.receive(submit(Fault.NONE));
+        var at=now.plusSeconds(3);
+        app.dispatch(at);
+        var row=rows(Status.PENDING,0,at).getFirst();
+        assertEquals("RATE_LIMIT",row.get("reason"));
+        assertEquals(now.plusSeconds(62).toEpochMilli(),row.get("readyAt"));
+        app.dispatch(now.plusSeconds(62));
+        assertEquals(12,app.delivered().size());
+    }
 }
