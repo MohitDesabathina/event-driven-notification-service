@@ -56,7 +56,10 @@ class Controller {
                  @RequestParam(name="offset",defaultValue="0") int offset){
         return Map.of("delivery",app.state(status,offset,java.time.Instant.now()),"online",connected);
     }
-    
+    @PostMapping(value="/api/redrive",headers="X-Lab=local")
+    Object redrive(@RequestBody Delivery.Redrive request){
+        return Map.of("applied",app.redrive(request,java.time.Instant.now()));
+    }
     @ExceptionHandler(IllegalArgumentException.class) @ResponseStatus(HttpStatus.BAD_REQUEST)
     void invalid(){}
     
