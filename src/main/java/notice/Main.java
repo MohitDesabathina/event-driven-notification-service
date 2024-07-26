@@ -62,7 +62,8 @@ class Controller {
     }
     @ExceptionHandler(IllegalArgumentException.class) @ResponseStatus(HttpStatus.BAD_REQUEST)
     void invalid(){}
-    
+    @PostMapping(value="/api/events",headers="X-Lab=local")
+    Object submit(@RequestBody Delivery.Message input){return Map.of("created",app.submit(input));}
     
     
     @ExceptionHandler(IllegalStateException.class) @ResponseStatus(HttpStatus.CONFLICT)
