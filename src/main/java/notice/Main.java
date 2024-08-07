@@ -66,7 +66,7 @@ class Controller {
     Object submit(@RequestBody Delivery.Message input){return Map.of("created",app.submit(input));}
     @PostMapping(value="/api/preferences",headers="X-Lab=local")
     Object save(@RequestBody Delivery.Preferences p){app.save(p);return p;}
-    
+    @GetMapping("/export") Object export(){return app.delivered();}
     @ExceptionHandler(IllegalStateException.class) @ResponseStatus(HttpStatus.CONFLICT)
     void conflict(){}
 }
