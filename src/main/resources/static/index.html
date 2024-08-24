@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Local Dispatch · Delivery monitor</title>
+ <link rel="stylesheet" href="dispatch.css">
+ <script defer src="dispatch.js"></script>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round">
+   <path d="M6 15 29 7l-8 23-5-10-10-5Zm10 5L29 7"/>
+  </svg>Local Dispatch
+ </div>
+ <div class="group"><strong id="health">Connecting</strong><button id="theme">Dark mode</button></div>
+</header>
+<div class="intro">
+ <h1>Notification inbox</h1>
+ <p>Synthetic subscriber · Simulated email and SMS · All times UTC</p>
+ <div id="offline" class="warning" role="alert" hidden>Connection lost. The last snapshot may be stale. Refresh before taking action.</div>
+ <div id="uncertain" class="warning" role="alert" hidden></div>
+ <div id="error" class="warning" role="alert" hidden></div>
+</div>
+<div class="layout">
+ <aside>
+  <section>
+   <h2>New event</h2>
+   <form id="create">
+    <label>Item<input required id="item" pattern="[A-Za-z0-9 ]{1,40}" maxlength="40" value="Parcel 42"></label>
+    <label>Template<select id="template"><option>READY</option><option>DELAYED</option></select></label>
+    <label>Simulate failure<select id="fault"><option>NONE</option><option>ONCE</option><option>ALWAYS</option></select></label>
+    <p id="description"></p>
+    <button class="primary" id="submit" disabled>Queue event</button>
+   </form>
+   <output id="notice" role="status"></output>
+   <button id="retry" hidden>Retry original request</button>
+  </section>
+  <section>
+   <div class="row"><h2>Preferences</h2><span class="label" id="quiet">Loading</span></div>
+   <form id="prefs">
+    <div class="options">
+     <label><input type="checkbox" id="email"> Email</label>
+     <label><input type="checkbox" id="sms"> SMS</label>
+    </div>
+    <h3>Quiet hours · UTC</h3>
+    <div class="inputs">
+     <label>Start hour<input required type="number" min="0" max="23" id="start"></label>
+     <label>End hour<input required type="number" min="0" max="23" id="stop"></label>
+    </div>
+    <p id="range">Equal hours disable quiet time.</p>
+    <button id="save" disabled>Save preferences</button>
+   </form>
+   <p>Disabled channels skip delivery. Each channel allows five successes per rolling minute.</p>
+  </section>
+ </aside>
+ <article>
+  <section>
+   <div class="row"><h2>Queue overview</h2><div class="group"><button id="pause">Pause updates</button><button id="refresh">Refresh</button></div></div>
+   <dl class="metrics" id="stats"></dl>
+   <div id="distribution" aria-hidden="true"></div>
+   <p id="overview" role="status">Loading the latest snapshot…</p>
+   <p id="stamp"></p>
+  </section>
+  <section>
+   <div class="row"><h2>Channel outcomes</h2><button id="export" disabled>Export diagnostics ↓</button></div>
+   <div class="filters">
+    <label>Status<select id="status">
+     <option value="">All statuses</option><option>PENDING</option><option>DEAD</option><option>DELIVERED</option><option>DISABLED</option>
+    </select></label>
+    <label>Channel<select id="channel"><option value="">Both</option><option>EMAIL</option><option>SMS</option></select></label>
+    <label>Search page<input id="search" type="search" placeholder="Item, event or reason"></label>
+    <button id="clear">Reset</button>
+   </div>
+   <div class="scroll" tabindex="0" role="region" aria-label="Notification outcomes">
+    <table><thead><tr><th>Channel</th><th>Message</th><th>Status</th><th>Tries</th><th>Actions</th></tr></thead><tbody id="inbox"></tbody></table>
+   </div>
+   <p id="empty"></p>
+   <div class="row" id="pagination"><button id="previous">Previous</button><small id="page"></small><button id="next">Next</button></div>
+   <p id="filter-tip">Status applies to all records. Search, channel and CSV cover this page only. The diagnostic export omits message bodies.</p>
+   <details>
+    <summary>How delivery recovery works</summary>
+    <p>DEAD means three failed attempts. Redrive simulates a repaired provider on one channel. It requires that channel to be enabled. Earlier attempts stay in the log.</p>
+   </details>
+  </section>
+  <section id="attempts">
+   <div class="row"><h2 tabindex="-1" id="attempt-title">Attempt history</h2><button id="all" hidden>All attempts</button></div>
+   <p id="scope"></p>
+   <div class="scroll" tabindex="0" role="region" aria-label="Delivery attempts">
+    <table><thead><tr><th>Time · UTC</th><th>Event</th><th>Channel</th><th>Result</th></tr></thead><tbody id="log"></tbody></table>
+   </div>
+   <p id="log-empty"></p>
+   <h3>Redrive history</h3>
+   <div class="scroll" tabindex="0" role="region" aria-label="Delivery redrive log">
+    <table><thead><tr><th>Time · UTC</th><th>Event</th><th>Channel</th><th>Prior tries</th></tr></thead><tbody id="redrives"></tbody></table>
+   </div>
+   <p id="redrive-empty"></p>
+  </section>
+ </article>
+</div>
+</main>
+</body>
+</html>
