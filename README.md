@@ -8,7 +8,7 @@ A Java dispatcher routes synthetic events from an H2 outbox through Kafka to loc
 
 > **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
-Synthetic data for a trusted local workstation. Keep the database and API private. No user authentication.
+Use synthetic data on a trusted workstation. The simulator and `/api/**` routes allow local access without signing in. The [export endpoint](src/main/java/notice/Identity.java) requires an access token with the `inbox.read` scope. Keep the database and local services private.
 
 ## Local workflow
 Use Temurin 21.0.13.1+2 via JAVA_HOME or .runtime/jdk. On Windows run setup.bat, verify.bat fast, verify.bat full, then run.bat. Open the loopback port printed by Tomcat. Stop with Ctrl+C. The first setup fetches Maven 3.9.11 and locked dependencies from Maven Central. Supply offline to setup with the verified .runtime/m.zip and .runtime/repo caches. The Maven wrapper always works offline. For a failed checksum, preserve the suspect cache and build from a fresh copy.
