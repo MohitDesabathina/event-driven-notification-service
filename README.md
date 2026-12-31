@@ -1,4 +1,9 @@
-# Local Dispatch
+# Local Dispatch · Event-Driven Notifications
+
+A Java dispatcher routes synthetic events from an H2 outbox through Kafka to local inboxes. A stable event ID lets the consumer recognize a repeat delivery while each channel keeps its own retry state.
+
+[Implementation](src/main/java/notice/Delivery.java) · [Tests](src/test/java/notice/RecoveryTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+
 Synthetic data for a trusted local workstation. Keep the database and API private. No user authentication.
 
 ## Local workflow
@@ -19,3 +24,7 @@ For a dedicated local Docker Kafka broker with a loopback advertised listener se
 
 ## Queue filters and delivery retries
 Filter by status across the queue, then search the current page. The CSV omits message content. Redrive simulates provider repair on one DEAD channel. POST /api/redrive with X-Lab local, JSON requestId and id (UUIDs), and channel EMAIL or SMS. Retry with the same requestId after a lost response. Original attempts remain visible and quiet hours and rate limits apply. GET /api/state accepts status and offset. Recent logs show up to 50 records.
+
+## Project history
+
+Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.

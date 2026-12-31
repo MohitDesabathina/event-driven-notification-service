@@ -1,3 +1,5 @@
+> **Historical development log.** Checkpoints, pending tasks and artifact paths refer to the local builds described below. Files mentioned here may be absent from this checkout. See the [README](README.md) for usage instructions and notes on reconstructed dates.
+
 # IMPLEMENTING | New app. Approval row inspected. Next verify core workflow.
 Bootstrap Maven package -DskipTests exit 0 6.981s evidence/bootstrap.log. Added H2, OIDC, Kafka dispatch and routing rules. Next compile and test.
 Maven -B -ntp -Dfull=true verify 7 passed exit 0 25.081s evidence/full.log. Kafka checkpoint cleanup AccessDeniedException. OSV 237 JARs 3 flags. Next verify PKCE and restart.
