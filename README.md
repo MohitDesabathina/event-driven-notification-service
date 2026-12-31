@@ -2,7 +2,11 @@
 
 A Java dispatcher routes synthetic events from an H2 outbox through Kafka to local inboxes. A stable event ID lets the consumer recognize a repeat delivery while each channel keeps its own retry state.
 
-[Implementation](src/main/java/notice/Delivery.java) · [Tests](src/test/java/notice/RecoveryTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md)
+[Implementation](src/main/java/notice/Delivery.java) · [Tests](src/test/java/notice/RecoveryTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/event-driven-notification-service/actions/workflows/ci.yml)
+
+[Regression test](https://github.com/MohitDesabathina/event-driven-notification-service/blob/217e594e41c9b22488a18752e3a2be3eb1ac2862/src/test/java/notice/RecoveryTest.java#L40) · Repair one delivery channel under contention and check both channels after reopening the store.
+
+> **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
 Synthetic data for a trusted local workstation. Keep the database and API private. No user authentication.
 
@@ -24,7 +28,3 @@ For a dedicated local Docker Kafka broker with a loopback advertised listener se
 
 ## Queue filters and delivery retries
 Filter by status across the queue, then search the current page. The CSV omits message content. Redrive simulates provider repair on one DEAD channel. POST /api/redrive with X-Lab local, JSON requestId and id (UUIDs), and channel EMAIL or SMS. Retry with the same requestId after a lost response. Original attempts remain visible and quiet hours and rate limits apply. GET /api/state accepts status and offset. Recent logs show up to 50 records.
-
-## Project history
-
-Some Git dates represent reconstructed portfolio milestones and may differ from actual development dates. [Development notes](STATUS.md) record local checks and limitations.
