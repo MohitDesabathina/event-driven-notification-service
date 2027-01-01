@@ -4,7 +4,7 @@ A Java dispatcher routes synthetic events from an H2 outbox through Kafka to loc
 
 [Implementation](src/main/java/notice/Delivery.java) · [Tests](src/test/java/notice/RecoveryTest.java) · [Architecture](ARCHITECTURE.md) · [Benchmark](BENCHMARK.md) · [CI runs](https://github.com/MohitDesabathina/event-driven-notification-service/actions/workflows/ci.yml)
 
-[Regression test](https://github.com/MohitDesabathina/event-driven-notification-service/blob/217e594e41c9b22488a18752e3a2be3eb1ac2862/src/test/java/notice/RecoveryTest.java#L40) · Repair one delivery channel under contention and check both channels after reopening the store.
+[Regression test](https://github.com/MohitDesabathina/event-driven-notification-service/blob/217e594e41c9b22488a18752e3a2be3eb1ac2862/src/test/java/notice/RecoveryTest.java#L40) · A four-thread pool handles 20 identical email retry requests. Only one creates a retry. A new dispatcher using the same in-memory H2 database delivers the email and leaves the SMS marked DEAD.
 
 > **Project history.** Published on GitHub in December 2026. The commit history includes reconstructed milestones. [Development notes](STATUS.md) explain the dates and the scope of the tests.
 
